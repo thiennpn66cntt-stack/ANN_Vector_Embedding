@@ -310,3 +310,41 @@ def test_evaluate_method():
     assert metrics["ms_per_query"] >= 0
 
     assert metrics["queries_per_second"] >= 0
+
+
+def test_brute_force_five_vectors_manual():
+    X = np.array([
+        [1.0, 0.0],
+        [0.0, 1.0],
+        [0.5, 0.5],
+        [-1.0, 0.0],
+        [0.2, 0.1]
+    ], dtype=np.float32)
+
+    Q = np.array([[1.0, 0.0]], dtype=np.float32)
+
+    ids, scores = exact_search(Q, X, k=5)
+
+    expected_ids = np.array([[0, 2, 4, 1, 3]])
+    expected_scores = np.array([[1.0, 0.5, 0.2, 0.0, -1.0]])
+
+    assert np.array_equal(ids, expected_ids)
+    assert np.allclose(scores, expected_scores)
+
+
+def test_identical_vectors_have_same_lsh_code():
+    X = np.array([
+        [1.0, 2.0, 3.0],
+        [1.0, 2.0, 3.0]
+    ], dtype=np.float32)
+
+    lsh = RandomHyperplaneLSH(
+        n_bits=8,
+        n_tables=4,
+        seed=42
+    )
+
+    lsh.fit(X)
+
+    for codes in lsh.codes:
+        assert codes[0] == codes[1]
